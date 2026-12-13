@@ -25,11 +25,9 @@ const TABS = [
 
 const TAB_IDS = [...TABS.map((t) => t.id), "register"];
 
-/** Entity lists only — keep under Base44 public-app quotas. */
 const POLL_MS = 45_000;
-/** After a 429, cool down harder than the normal tick. */
 const POLL_BACKOFF_MS = 120_000;
-/** sync-alerts + ops-insights are expensive; run every Nth tick. */
+/** sync-alerts + ops-insights every Nth tick. */
 const HEAVY_EVERY = 3;
 
 function initialTab() {
@@ -174,7 +172,6 @@ export default function App() {
     let cancelled = false;
     const tick = async () => {
       if (cancelled) return;
-      // Hidden tabs must not burn quota.
       if (typeof document !== "undefined" && document.hidden) {
         scheduleNext(tick);
         return;

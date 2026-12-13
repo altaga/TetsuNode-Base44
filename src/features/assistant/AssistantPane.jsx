@@ -87,7 +87,7 @@ export function AssistantPane() {
       <PaneHeader
         index="07"
         title="Ask AI"
-        subtitle="No login. Reads live boards, alerts, inventory, and approvals — will not invent sales."
+        subtitle="No login. Live boards, alerts, inventory, approvals — will not invent sales."
       />
       {error ? <ErrorState message={error} onRetry={() => setError("")} /> : null}
       <div className="flex h-[min(68vh,34rem)] flex-col border border-[var(--border-1)] bg-[var(--surface-2)]">

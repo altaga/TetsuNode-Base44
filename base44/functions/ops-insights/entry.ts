@@ -5,7 +5,7 @@ const HEARTBEAT_FRESH_MS = 3 * 60 * 1000;
 
 /**
  * Deterministic ops brief from live entity data — no invented metrics.
- * Optional LLM polish is omitted so free-plan credits are not burned.
+ * Deterministic brief from entities only — no model call.
  */
 export default async function (req: Request): Promise<Response> {
   const base44 = createClientFromRequest(req);

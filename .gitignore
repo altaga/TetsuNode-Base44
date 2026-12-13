@@ -1,24 +1,28 @@
 # Dependencies
-node_modules
+node_modules/
 
 # Build
-dist
+dist/
 
-# Environment
+# Environment / secrets
 .env
 .env.*
 *.local
+edge-bridge/bridge.env
 
-# Editor
-.vscode
-.idea
+# Editor / OS
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
 *.swp
 
-# Base44
+# Base44 local session
 .app.json*
+base44/.app.json*
 .types/
 
-edge-bridge/bridge.env
+# Scratch / agent dumps
 scripts/_tmp_*.json
-
+scripts/_tmp_*
+*.log

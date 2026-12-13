@@ -1,5 +1,10 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.40";
+import { secrets } from "base44:runtime";
 import { jsonError, jsonOk } from "../../shared/crypto.ts";
+import {
+  invokeConfiguredLlm,
+  type LlmProvider,
+} from "../../shared/llm-providers.ts";
 
 const HEARTBEAT_FRESH_MS = 3 * 60 * 1000;
 const MAX_QUESTION = 800;
@@ -7,9 +12,17 @@ const MAX_HISTORY = 8;
 
 type ChatTurn = { role?: unknown; content?: unknown };
 
+function parseInvokeLlm(raw: unknown): string {
+  if (typeof raw === "string") return raw.trim();
+  if (typeof raw === "object" && raw && "response" in raw) {
+    return String((raw as { response: unknown }).response).trim();
+  }
+  return JSON.stringify(raw);
+}
+
 /**
  * Public Ask AI — no Base44 user login.
- * Loads live entities as service role, answers with InvokeLLM + that brief only.
+ * Grounds answers in live entities via configured model providers.
  */
 export default async function (req: Request): Promise<Response> {
   if (req.method !== "POST") {
@@ -134,11 +147,10 @@ export default async function (req: Request): Promise<Response> {
   const prompt = `You are the Effisend OS ops desk assistant for physical venue commerce.
 Answer the operator in plain language. Be concise.
 
-Hard rules:
-- Use ONLY the LIVE BRIEF JSON below. Never invent sales, heartbeats, tx hashes, or device status.
-- If the brief lacks the answer, say what is missing.
-- For risky actions (shell, config, spends), tell them to use Approve / propose-action — do not claim they ran.
-- Prefer Spanish if the operator wrote in Spanish; otherwise match their language.
+Use ONLY the LIVE BRIEF JSON below. Never invent sales, heartbeats, tx hashes, or device status.
+If the brief lacks the answer, say what is missing.
+For risky actions (shell, config, spends), tell them to use Approve / propose-action — do not claim they ran.
+Prefer Spanish if the operator wrote in Spanish; otherwise match their language.
 
 LIVE BRIEF:
 ${JSON.stringify(brief)}
@@ -149,29 +161,51 @@ ${historyBlock}
 OPERATOR QUESTION:
 ${question}`;
 
-  let answer: string;
-  try {
-    const raw = await base44.asServiceRole.integrations.Core.InvokeLLM({
-      prompt,
-      model: "gemini_3_8_flash",
-    });
-    answer =
-      typeof raw === "string"
-        ? raw.trim()
-        : typeof raw === "object" && raw && "response" in raw
-          ? String((raw as { response: unknown }).response).trim()
-          : JSON.stringify(raw);
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    return jsonError(`LLM failed: ${msg}`, 502);
+  let answer = "";
+  const errors: string[] = [];
+  const hasExternal = Boolean(secrets.get("NEBIUS_API_KEY")?.trim());
+
+  if (hasExternal) {
+    try {
+      const result = await invokeConfiguredLlm(secrets, prompt);
+      answer = result.answer;
+    } catch (e) {
+      errors.push(e instanceof Error ? e.message : String(e));
+    }
   }
 
   if (!answer) {
-    return jsonError("Empty model response", 502);
+    try {
+      const raw = await base44.asServiceRole.integrations.Core.InvokeLLM({
+        prompt,
+        model: "gemini_3_8_flash",
+      });
+      answer = parseInvokeLlm(raw);
+    } catch (e) {
+      errors.push(
+        `base44: ${e instanceof Error ? e.message : String(e)}`
+      );
+      if (!hasExternal) {
+        try {
+          const result = await invokeConfiguredLlm(secrets, prompt);
+          answer = result.answer;
+        } catch (e2) {
+          errors.push(e2 instanceof Error ? e2.message : String(e2));
+        }
+      }
+    }
+  }
+
+  if (!answer) {
+    return jsonError(
+      `Ask AI unavailable. ${errors.join(" | ") || "No model answered"}`,
+      502
+    );
   }
 
   return jsonOk({
     answer,
+    provider: "base44" satisfies LlmProvider,
     brief_summary: brief.summary,
     generated_at: brief.generated_at,
   });
