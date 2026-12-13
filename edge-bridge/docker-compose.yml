@@ -1,0 +1,21 @@
+# Effisend OS edge bridge — sidecar only.
+# Does NOT publish ports. Uses host network to READ existing TetsuStark :8000 health.
+# Will not stop/restart other containers or host uvicorn processes.
+services:
+  effisend-os-bridge:
+    build: .
+    container_name: effisend-os-bridge
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - ./bridge.env
+    # Host /proc for real CPU/MEM; read-only.
+    volumes:
+      - /proc:/host_proc:ro
+    environment:
+      # heartbeat.py reads /proc directly; with network_mode=host /proc is the host's.
+      INTERVAL_SEC: "60"
+      HEALTH_URL: "http://127.0.0.1:8000/v1/health"
+    # No ports: section — intentional.
+    # No privileged: true — not required.
+    # No pid: host / ipc changes that could disturb other stacks.

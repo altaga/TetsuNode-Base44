@@ -1,0 +1,76 @@
+{
+  "name": "Device",
+  "type": "object",
+  "title": "Device",
+  "description": "An intelligent machine at a venue: cashier, dispenser, gachapon, or edge board agent.",
+  "properties": {
+    "venue_id": {
+      "type": "string",
+      "description": "Venue.id this device belongs to"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["cashier", "dispenser", "gachapon", "edge_board", "other"],
+      "default": "other"
+    },
+    "serial": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Operator-facing serial / board label"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["online", "offline", "maintenance", "low_stock", "unpaired"],
+      "default": "unpaired"
+    },
+    "relay_state": {
+      "type": "string",
+      "enum": ["up", "down", "unknown"],
+      "default": "unknown",
+      "description": "Outbound relay presence (NearDesk-style)"
+    },
+    "agent_did": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Optional board DID (e.g. did:near:...)"
+    },
+    "device_token_hash": {
+      "type": "string",
+      "description": "SHA-256 hex of pairing token; never store the raw token"
+    },
+    "last_heartbeat_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cpu_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "mem_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "telemetry_note": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "config_json": {
+      "type": "string",
+      "description": "JSON string of remote config (validated server-side)"
+    }
+  },
+  "required": ["name", "kind"],
+  "rls": {
+    "create": true,
+    "read": true,
+    "update": true,
+    "delete": true
+  }
+}

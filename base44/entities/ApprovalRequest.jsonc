@@ -1,0 +1,51 @@
+{
+  "name": "ApprovalRequest",
+  "type": "object",
+  "title": "Approval Request",
+  "description": "NearDesk-style Approval Gate: risky actions wait for equal-friction approve/reject with evidence.",
+  "properties": {
+    "venue_id": { "type": "string" },
+    "device_id": { "type": "string" },
+    "proposed_by": {
+      "type": "string",
+      "enum": ["agent", "operator", "system"],
+      "default": "agent"
+    },
+    "action_type": {
+      "type": "string",
+      "enum": ["shell", "config", "inventory", "spend", "remote", "other"],
+      "default": "other"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "evidence": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "description": "Command, diff, swap card, or inventory change the operator must see"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "approved", "rejected"],
+      "default": "pending"
+    },
+    "decided_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "decision_note": {
+      "type": "string",
+      "maxLength": 500
+    }
+  },
+  "required": ["title", "evidence", "action_type"],
+  "rls": {
+    "create": true,
+    "read": true,
+    "update": true,
+    "delete": true
+  }
+}

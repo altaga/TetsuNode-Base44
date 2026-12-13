@@ -1,0 +1,10 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "company": {
+      "type": "string",
+      "description": "Operator company or venue group"
+    }
+  }
+}

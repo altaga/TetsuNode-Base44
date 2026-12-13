@@ -1,0 +1,45 @@
+{
+  "name": "InventoryItem",
+  "type": "object",
+  "title": "Inventory Item",
+  "description": "Stock tracked against a device (e.g. gachapon capsules).",
+  "properties": {
+    "device_id": {
+      "type": "string",
+      "description": "Device.id"
+    },
+    "venue_id": { "type": "string" },
+    "sku": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "threshold": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 5,
+      "description": "Alert when quantity <= threshold"
+    },
+    "unit": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "units"
+    }
+  },
+  "required": ["device_id", "label", "quantity"],
+  "rls": {
+    "create": true,
+    "read": true,
+    "update": true,
+    "delete": true
+  }
+}

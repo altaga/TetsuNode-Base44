@@ -1,0 +1,43 @@
+{
+  "name": "Venue",
+  "type": "object",
+  "title": "Venue",
+  "description": "A physical commerce site (arena, mall, pop-up, transit hub).",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Venue display name"
+    },
+    "city": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "country": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "timezone": {
+      "type": "string",
+      "default": "Asia/Tokyo",
+      "description": "IANA timezone"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "pilot", "paused"],
+      "default": "pilot"
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  },
+  "required": ["name"],
+  "rls": {
+    "create": true,
+    "read": true,
+    "update": true,
+    "delete": true
+  }
+}

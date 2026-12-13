@@ -1,0 +1,13 @@
+// Effisend OS — Physical AI operations layer for venues
+// Thesis: EffiSend TDC commerce + NearDesk remote-agent desk + Base44 management plane
+{
+  "name": "effisend-os",
+  "description": "AI operating layer for physical commerce: fleet, approvals, inventory, and venue transactions — starting with Tokyo Dome City.",
+  "visibility": "public",
+  "site": {
+    "installCommand": "npm install",
+    "buildCommand": "npm run build",
+    "serveCommand": "npm run dev",
+    "outputDirectory": "./dist"
+  }
+}

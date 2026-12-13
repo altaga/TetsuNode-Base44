@@ -1,0 +1,15 @@
+# Deploy on aws-neardesk-effisend (184.194.179.242).
+# Requires neardesk-host-proxy publishing NearDesk API on 127.0.0.1:8000
+# (see fix-proxy.sh). Heartbeats to Effisend OS Base44.
+services:
+  effisend-os-bridge:
+    build: .
+    container_name: effisend-os-bridge
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - ./bridge.env
+    environment:
+      INTERVAL_SEC: "60"
+      HEALTH_URL: "http://127.0.0.1:8000/v1/health"
+      AGENT_DID: "tetsu:board:aws-neardesk-JetsonNano7DFD3C04"

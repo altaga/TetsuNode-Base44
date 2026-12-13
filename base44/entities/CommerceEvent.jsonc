@@ -1,0 +1,50 @@
+{
+  "name": "CommerceEvent",
+  "type": "object",
+  "title": "Commerce Event",
+  "description": "A real paid (or failed) commerce event tied to a device/venue. Never invent amounts.",
+  "properties": {
+    "venue_id": { "type": "string" },
+    "device_id": { "type": "string" },
+    "amount_usd": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Settled amount in USD (or converted); 0 if unknown/failed"
+    },
+    "currency": {
+      "type": "string",
+      "maxLength": 12,
+      "default": "USD"
+    },
+    "network": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Settlement network (e.g. solana, ethereum, base, hedera, starknet, fiat)"
+    },
+    "tx_ref": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "On-chain tx hash, payment intent id, or receipt id"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["paid", "pending", "failed", "refunded"],
+      "default": "pending"
+    },
+    "paid_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 500
+    }
+  },
+  "required": ["amount_usd", "status"],
+  "rls": {
+    "create": true,
+    "read": true,
+    "update": true,
+    "delete": true
+  }
+}

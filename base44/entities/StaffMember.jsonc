@@ -1,0 +1,38 @@
+{
+  "name": "StaffMember",
+  "type": "object",
+  "title": "Staff Member",
+  "description": "Venue operator / merchant team member for the Effisend Command portal.",
+  "properties": {
+    "venue_id": {
+      "type": "string",
+      "description": "Venue.id this person belongs to"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "role": {
+      "type": "string",
+      "enum": ["owner", "manager", "operator", "staff"],
+      "default": "operator"
+    },
+    "email": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "invited", "paused"],
+      "default": "active"
+    }
+  },
+  "required": ["name", "role"],
+  "rls": {
+    "create": true,
+    "read": true,
+    "update": true,
+    "delete": true
+  }
+}
